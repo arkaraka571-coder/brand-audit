@@ -91,9 +91,8 @@
         .chart-title::before { content: ''; width: 8px; height: 8px; background: var(--accent-cyan); border-radius: 50%; box-shadow: 0 0 8px var(--accent-cyan); }
         .chart-container { width: 100%; height: 400px; }
 
-        /* === PERBAIKAN TABEL === */
         .table-container { 
-            background-color: #1e293b; /* Warna dark solid */
+            background-color: #1e293b; 
             border-radius: 8px; 
             overflow: hidden; 
             margin-top: 16px; 
@@ -129,10 +128,9 @@
         
         .data-table tbody tr { 
             border-bottom: 1px solid #334155; 
-            color: #f1f5f9; /* Warna teks merk dijamin putih jelas */
+            color: #f1f5f9; 
         }
         
-        /* Efek Zebra Stripe agar mudah dibaca tanpa di-hover */
         .data-table tbody tr:nth-child(even) { 
             background-color: #243349; 
         }
@@ -174,7 +172,6 @@
         <p>Pantai Sidem, 18 Juli 2026</p>
     </div>
 
-    <!-- KPI Cards -->
     <div class="kpi-grid">
         <div class="kpi-card blue">
             <div class="kpi-label">Total Berat Sampah</div>
@@ -198,7 +195,6 @@
         </div>
     </div>
 
-    <!-- Charts Row 1 -->
     <div class="grid-2-cols">
         <div class="chart-card">
             <div class="chart-title">Proporsi Berat Sampah Berdasarkan Kategori (Kg)</div>
@@ -210,7 +206,6 @@
         </div>
     </div>
 
-    <!-- Charts Row 2 & Table -->
     <div class="grid-2-cols">
         <div class="chart-card">
             <div class="chart-title">Rasio Penemuan Brand Top (Pcs)</div>
@@ -239,7 +234,6 @@
     </div>
 
     <script>
-        // === DATA PROCESSING ===
         const treemapData = [
             { name: 'Tekstil', value: 56.4, itemStyle: { color: '#3b82f6' } },
             { name: 'B3 (Popok)', value: 52.33, itemStyle: { color: '#ef4444' } },
@@ -343,7 +337,6 @@
             { jenis: 'Kertas', merk: 'Rokok Dua Dewi', jumlah: 5 }
         ];
 
-        // === CHART INITIALIZATION ===
         const treemapChart = echarts.init(document.getElementById('chartTreemap'));
         treemapChart.setOption({
             tooltip: {
