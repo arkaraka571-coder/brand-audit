@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Brand Audit WALHI Jawa Timur</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --border-color: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 24px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dashboard-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-blue); }
+        .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; }
+        .kpi-card.blue::before { background: var(--accent-blue); }
+        .kpi-card.red::before { background: var(--accent-red); }
+        .kpi-card.green::before { background: var(--accent-green); }
+        .kpi-card.orange::before { background: var(--accent-orange); }
+
+        .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 8px; }
+        .kpi-value { font-size: 28px; font-weight: 700; }
+        .kpi-sub { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+
+        .grid-2-cols { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; margin-bottom: 32px; }
+        .chart-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; }
+        .chart-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .chart-title::before { content: ''; width: 8px; height: 8px; background: var(--accent-cyan); border-radius: 50%; box-shadow: 0 0 8px var(--accent-cyan); }
+        .chart-container { width: 100%; height: 400px; }
+
+        .table-container { 
+            background-color: #1e293b; 
+            border-radius: 8px; 
+            overflow: hidden; 
+            margin-top: 16px; 
+            border: 1px solid #334155;
+        }
+        .search-bar { padding: 12px 16px; background-color: #1e293b; border-bottom: 1px solid #334155; }
+        .search-bar input { 
+            width: 100%; 
+            padding: 8px 12px; 
+            background-color: #0f172a; 
+            border: 1px solid #334155; 
+            border-radius: 6px; 
+            color: #f1f5f9; 
+            font-family: 'Inter', sans-serif; 
+            outline: none; 
+        }
+        .search-bar input:focus { border-color: #3b82f6; }
+
+        .data-table { width: 100%; border-collapse: collapse; font-size: 14px; background-color: #1e293b; }
+        .data-table thead th { 
+            background-color: #0f172a; 
+            padding: 12px 16px; 
+            text-align: left; 
+            font-weight: 600; 
+            color: #94a3b8; 
+            text-transform: uppercase; 
+            font-size: 11px; 
+            letter-spacing: 0.5px; 
+            position: sticky; 
+            top: 0; 
+            border-bottom: 1px solid #334155;
+        }
+        
+        .data-table tbody tr { 
+            border-bottom: 1px solid #334155; 
+            color: #f1f5f9; 
+        }
+        
+        .data-table tbody tr:nth-child(even) { 
+            background-color: #243349; 
+        }
+        
+        .data-table tbody tr:hover { 
+            background-color: #334155; 
+        }
+        
+        .data-table tbody td { 
+            padding: 10px 16px; 
+            color: #f1f5f9; 
+        }
+        
+        .data-table tbody td.qty { 
+            font-weight: 700; 
+            color: #06b6d4; 
+            text-align: right; 
+        }
+        
+        .table-scroll { 
+            max-height: 400px; 
+            overflow-y: auto; 
+            background-color: #1e293b;
+        }
+        .table-scroll::-webkit-scrollbar { width: 6px; }
+        .table-scroll::-webkit-scrollbar-track { background: #0f172a; }
+        .table-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .grid-2-cols { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-header">
+        <h1>Hasil Brand Audit WALHI Jawa Timur</h1>
+        <p>Pantai Sidem, 18 Juli 2026</p>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card blue">
+            <div class="kpi-label">Total Berat Sampah</div>
+            <div class="kpi-value">186.17 <span style="font-size:16px; color:var(--text-secondary);">Kg</span></div>
+            <div class="kpi-sub">Total akumulasi dari semua kategori</div>
+        </div>
+        <div class="kpi-card red">
+            <div class="kpi-label">Kategori Dominan (Berat)</div>
+            <div class="kpi-value">Tekstil</div>
+            <div class="kpi-sub">56.4 Kg (30.3% dari total)</div>
+        </div>
+        <div class="kpi-card orange">
+            <div class="kpi-label">Polusi B3 Tertinggi</div>
+            <div class="kpi-value">Popok</div>
+            <div class="kpi-sub">52.33 Kg terdeteksi di area sampling</div>
+        </div>
+        <div class="kpi-card green">
+            <div class="kpi-label">Korporasi Terbanyak</div>
+            <div class="kpi-value">Wings Group</div>
+            <div class="kpi-sub">200 Pcs sampah produk ditemukan</div>
+        </div>
+    </div>
+
+    <div class="grid-2-cols">
+        <div class="chart-card">
+            <div class="chart-title">Proporsi Berat Sampah Berdasarkan Kategori (Kg)</div>
+            <div id="chartTreemap" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Top 10 Perusahaan Penyumbang Sampah (Pcs)</div>
+            <div id="chartCompanyBar" class="chart-container"></div>
+        </div>
+    </div>
+
+    <div class="grid-2-cols">
+        <div class="chart-card">
+            <div class="chart-title">Rasio Penemuan Brand Top (Pcs)</div>
+            <div id="chartBrandPie" class="chart-container"></div>
+        </div>
+        <div class="chart-card" style="padding: 24px 0 0 0;">
+            <div class="chart-title" style="padding: 0 24px 16px 24px;">Database Inventarisasi Merk Sampah</div>
+            <div class="table-container" style="border-radius: 0; border: none;">
+                <div class="search-bar">
+                    <input type="text" id="tableSearch" placeholder="Cari merk, jenis sampah, atau perusahaan...">
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Jenis Sampah</th>
+                                <th>Merk</th>
+                                <th style="text-align: right;">Jumlah (Pcs)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const treemapData = [
+            { name: 'Tekstil', value: 56.4, itemStyle: { color: '#3b82f6' } },
+            { name: 'B3 (Popok)', value: 52.33, itemStyle: { color: '#ef4444' } },
+            { name: 'Plastik Kresek', value: 34.68, itemStyle: { color: '#06b6d4' } },
+            { name: 'Karet/Ban', value: 16, itemStyle: { color: '#f59e0b' } },
+            { name: 'Plastik Kemasan', value: 10.16, itemStyle: { color: '#10b981' } },
+            { name: 'Gelas Plastik AMDK', value: 7.58, itemStyle: { color: '#8b5cf6' } },
+            { name: 'Styrofoam', value: 4.74, itemStyle: { color: '#ec4899' } },
+            { name: 'Kardus', value: 2.56, itemStyle: { color: '#64748b' } },
+            { name: 'Sedotan Plastik', value: 0.5, itemStyle: { color: '#14b8a6' } },
+            { name: 'Botol Kaca', value: 1, itemStyle: { color: '#a855f7' } }
+        ];
+
+        const companyData = [
+            { name: 'Wings', value: 200 }, { name: 'Indofood', value: 193 },
+            { name: 'Unilever', value: 111 }, { name: 'Delfi Group', value: 56 },
+            { name: 'Java Prima Abadi', value: 54 }, { name: 'Mayora', value: 43 },
+            { name: 'Santos Jaya Abadi', value: 28 }, { name: 'Danone', value: 27 },
+            { name: 'Garuda Food', value: 23 }, { name: 'Nestle', value: 16 }
+        ].sort((a,b) => a.value - b.value);
+
+        const brandData = [
+            { name: 'WINGS', value: 200 }, { name: 'INDOFOOD', value: 193 },
+            { name: 'UNILEVER', value: 111 }, { name: 'JAVA PRIMA', value: 59 },
+            { name: 'DELFI GROUP', value: 50 }, { name: 'MAYORA', value: 42 },
+            { name: 'SANTOS JAYA', value: 28 }, { name: 'DANONE', value: 27 },
+            { name: 'GARUDA FOOD', value: 23 }, { name: 'NESTLE', value: 16 }
+        ];
+
+        const tableData = [
+            { jenis: 'Plastik Daur Ulang', merk: 'Club', jumlah: 101 }, { jenis: 'Plastik Daur Ulang', merk: 'Aqua', jumlah: 25 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Teh Rio', jumlah: 18 }, { jenis: 'Plastik Daur Ulang', merk: 'Sip Lah', jumlah: 5 },
+            { jenis: 'Plastik Daur Ulang', merk: 'The Gelas', jumlah: 4 }, { jenis: 'Plastik Daur Ulang', merk: 'Cleo', jumlah: 4 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Golda', jumlah: 2 }, { jenis: 'Plastik Daur Ulang', merk: 'Kopikap', jumlah: 4 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Le Minerale', jumlah: 1 }, { jenis: 'Plastik Daur Ulang', merk: 'Teh Pucuk', jumlah: 1 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Yakult', jumlah: 4 }, { jenis: 'Plastik Daur Ulang', merk: 'Walls', jumlah: 2 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Indomilk', jumlah: 1 }, { jenis: 'Plastik Daur Ulang', merk: 'Okky Jelly Drink', jumlah: 2 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Inako', jumlah: 4 }, { jenis: 'Plastik Daur Ulang', merk: 'Botol Saos French Fries', jumlah: 2 },
+            { jenis: 'Plastik Daur Ulang', merk: 'Botol ABC Kecap', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Luwak White Coffe', jumlah: 54 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Mie Sedap', jumlah: 115 }, { jenis: 'Plastik Sekali Pakai', merk: 'Royko', jumlah: 58 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Top', jumlah: 50 }, { jenis: 'Plastik Sekali Pakai', merk: 'Tepung Rempeyek Cap Lombok', jumlah: 27 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Kapal Api', jumlah: 19 }, { jenis: 'Plastik Sekali Pakai', merk: 'Fortune', jumlah: 8 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Torabika', jumlah: 5 }, { jenis: 'Plastik Sekali Pakai', merk: 'Mami Poko', jumlah: 6 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Beras Premium Lele', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'Beras Edozz', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Daia', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Soki', jumlah: 5 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Soklin', jumlah: 5 }, { jenis: 'Plastik Sekali Pakai', merk: 'Rinso', jumlah: 4 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Good Day', jumlah: 9 }, { jenis: 'Plastik Sekali Pakai', merk: 'Milo', jumlah: 6 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Biskuit Top', jumlah: 6 }, { jenis: 'Plastik Sekali Pakai', merk: 'Nutrisari', jumlah: 5 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Superco', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Sunlight', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Nescafe', jumlah: 7 }, { jenis: 'Plastik Sekali Pakai', merk: 'Hok Cup', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Teh Poci', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Joyday', jumlah: 15 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Aice', jumlah: 4 }, { jenis: 'Plastik Sekali Pakai', merk: 'Ria Rasa', jumlah: 6 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'French Fries', jumlah: 6 }, { jenis: 'Plastik Sekali Pakai', merk: 'Chitato', jumlah: 8 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Beng-beng', jumlah: 4 }, { jenis: 'Plastik Sekali Pakai', merk: 'Happy Tos', jumlah: 3 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Japota', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'Nabati', jumlah: 11 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Sajiko', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Ajinomoto', jumlah: 8 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Better', jumlah: 5 }, { jenis: 'Plastik Sekali Pakai', merk: 'Roma', jumlah: 4 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Sunslik', jumlah: 22 }, { jenis: 'Plastik Sekali Pakai', merk: 'Chocolatos', jumlah: 16 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Pucuk', jumlah: 7 }, { jenis: 'Plastik Sekali Pakai', merk: 'Twistko', jumlah: 3 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Segitiga Biru', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'So Soft', jumlah: 7 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Indomie', jumlah: 14 }, { jenis: 'Plastik Sekali Pakai', merk: 'Sarimi', jumlah: 4 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Pop Ice', jumlah: 13 }, { jenis: 'Plastik Sekali Pakai', merk: 'Gold Egg Roll', jumlah: 5 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Slai Olai', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'Tango', jumlah: 5 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Energen', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'Saori Saos Tiram', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Del Monte Saos', jumlah: 6 }, { jenis: 'Plastik Sekali Pakai', merk: 'Jetz', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Yupi Permen', jumlah: 9 }, { jenis: 'Plastik Sekali Pakai', merk: 'Pantene', jumlah: 6 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Oreo', jumlah: 4 }, { jenis: 'Plastik Sekali Pakai', merk: 'Pepsodent', jumlah: 18 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Golden Chips', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Sidomuncul', jumlah: 4 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Komic', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Paramex', jumlah: 1 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Ladaku', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Cimory', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Oat Choco', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'Superstars', jumlah: 3 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Ciptadent', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Close Up', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Zink', jumlah: 3 }, { jenis: 'Plastik Sekali Pakai', merk: 'Bihun Jagung', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Agar-agar Lumba-lumba', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Clear', jumlah: 1 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Aqua', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Dua Kelinci', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Mister Bread', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Ekonomi', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Passeo', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Mama Lemon', jumlah: 1 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Padle Pop', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Kenji', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Sunco', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Minyak Kita', jumlah: 1 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Wafello', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'So Nice', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Sutra', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Mie Kremes', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Sajiku', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Sasa', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Cleo', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Asia Bakeri', jumlah: 2 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Mizone', jumlah: 2 }, { jenis: 'Plastik Sekali Pakai', merk: 'Indomilk', jumlah: 1 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Marimas', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Garuda', jumlah: 4 },
+            { jenis: 'Plastik Sekali Pakai', merk: 'Bango', jumlah: 1 }, { jenis: 'Plastik Sekali Pakai', merk: 'Kalpa', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Mie Sedap', jumlah: 35 }, { jenis: 'Kertas', merk: 'Pop Mie', jumlah: 54 },
+            { jenis: 'Kertas', merk: 'Rokok Andalan', jumlah: 7 }, { jenis: 'Kertas', merk: 'Rokok Sampoerna', jumlah: 3 },
+            { jenis: 'Kertas', merk: 'Rokok Gudang Garam', jumlah: 5 }, { jenis: 'Kertas', merk: 'Rokok Dunhill', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Rokok Marlboro', jumlah: 1 }, { jenis: 'Kertas', merk: 'Rokok Boy', jumlah: 4 },
+            { jenis: 'Kertas', merk: 'Rokok No Merk', jumlah: 6 }, { jenis: 'Kertas', merk: 'Susu Sekolah', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Nobo Milk', jumlah: 3 }, { jenis: 'Kertas', merk: 'Susu Greenfield', jumlah: 2 },
+            { jenis: 'Kertas', merk: 'Cimory', jumlah: 1 }, { jenis: 'Kertas', merk: 'Frisian Flag', jumlah: 2 },
+            { jenis: 'Kertas', merk: 'Teh Sosro', jumlah: 4 }, { jenis: 'Kertas', merk: 'Indomilk', jumlah: 5 },
+            { jenis: 'Kertas', merk: 'Ultramilk', jumlah: 9 }, { jenis: 'Kertas', merk: 'Milo', jumlah: 3 },
+            { jenis: 'Kertas', merk: 'ABC Kacang Hijau', jumlah: 2 }, { jenis: 'Kertas', merk: 'Hidro Coco', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Coki-Coki', jumlah: 1 }, { jenis: 'Kertas', merk: 'Hello Panda', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Nissin', jumlah: 1 }, { jenis: 'Kertas', merk: 'Chocolatos', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Agar-agar Lumba-lumba', jumlah: 1 }, { jenis: 'Kertas', merk: 'Yummy Choice', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Lem G', jumlah: 1 }, { jenis: 'Kertas', merk: 'Susu Zee', jumlah: 1 },
+            { jenis: 'Kertas', merk: 'Rokok Dua Dewi', jumlah: 5 }
+        ];
+
+        const treemapChart = echarts.init(document.getElementById('chartTreemap'));
+        treemapChart.setOption({
+            tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: '#3b82f6', borderWidth: 1,
+                formatter: function(info) {
+                    return `<div style="font-weight:bold; margin-bottom:5px;">${info.name}</div>
+                            <div style="color:#94a3b8;">Berat: <span style="color:#fff; font-weight:bold;">${info.value} Kg</span></div>
+                            <div style="color:#94a3b8;">Persentase: <span style="color:#fff; font-weight:bold;">${(info.value/186.17*100).toFixed(1)}%</span></div>`;
+                }
+            },
+            series: [{
+                type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false },
+                label: { show: true, formatter: "{b}\n{c} Kg", color: '#fff', fontSize: 12, fontWeight: 'bold' },
+                itemStyle: { borderColor: '#0f172a', borderWidth: 2, gapWidth: 2 },
+                data: treemapData
+            }]
+        });
+
+        const companyChart = echarts.init(document.getElementById('chartCompanyBar'));
+        companyChart.setOption({
+            tooltip: {
+                trigger: 'axis', axisPointer: { type: 'shadow' },
+                backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: '#3b82f6', textStyle: { color: '#fff' }
+            },
+            grid: { left: '3%', right: '12%', bottom: '3%', top: '3%', containLabel: true },
+            xAxis: { type: 'value', axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#334155', type: 'dashed' } } },
+            yAxis: { type: 'category', data: companyData.map(d => d.name), axisLine: { lineStyle: { color: '#334155' } }, axisLabel: { color: '#f1f5f9', fontWeight: 'bold' } },
+            series: [{
+                type: 'bar', data: companyData.map(d => d.value), barWidth: '60%',
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                        { offset: 0, color: '#06b6d4' }, { offset: 1, color: '#3b82f6' }
+                    ]),
+                    borderRadius: [0, 4, 4, 0]
+                },
+                label: { show: true, position: 'right', color: '#fff', fontWeight: 'bold', formatter: '{c} pcs' }
+            }]
+        });
+
+        const brandChart = echarts.init(document.getElementById('chartBrandPie'));
+        brandChart.setOption({
+            tooltip: {
+                trigger: 'item', backgroundColor: 'rgba(15, 23, 42, 0.9)', borderColor: '#ec4899',
+                textStyle: { color: '#fff' }, formatter: "{b}: <b>{c} pcs</b> ({d}%)"
+            },
+            legend: { type: 'scroll', bottom: 0, left: 'center', textStyle: { color: '#94a3b8' }, itemWidth: 10, itemHeight: 10 },
+            series: [{
+                type: 'pie', radius: ['45%', '70%'], center: ['50%', '45%'], avoidLabelOverlap: true,
+                itemStyle: { borderColor: '#1e293b', borderWidth: 3 },
+                label: { show: false, position: 'center' },
+                emphasis: {
+                    label: { show: true, fontSize: 20, fontWeight: 'bold', color: '#fff', formatter: "{b}\n{c} pcs" },
+                    itemStyle: { shadowBlur: 20, shadowColor: 'rgba(0, 0, 0, 0.5)' }
+                },
+                data: brandData.map((d, i) => {
+                    const colors = ['#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#06b6d4', '#10b981', '#ec4899', '#a855f7', '#64748b', '#14b8a6'];
+                    return { ...d, itemStyle: { color: colors[i] } };
+                })
+            }]
+        });
+
+        const tbody = document.getElementById('tableBody');
+        function renderTable(data) {
+            tbody.innerHTML = '';
+            if(data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:20px;">Data tidak ditemukan</td></tr>';
+                return;
+            }
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${row.jenis}</td><td>${row.merk}</td><td class="qty">${row.jumlah}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+        renderTable(tableData.sort((a,b) => b.jumlah - a.jumlah));
+
+        document.getElementById('tableSearch').addEventListener('keyup', function(e) {
+            const term = e.target.value.toLowerCase();
+            const filtered = tableData.filter(row => 
+                row.jenis.toLowerCase().includes(term) || 
+                row.merk.toLowerCase().includes(term)
+            );
+            renderTable(filtered.sort((a,b) => b.jumlah - a.jumlah));
+        });
+
+        window.addEventListener('resize', function() {
+            treemapChart.resize();
+            companyChart.resize();
+            brandChart.resize();
+        });
+    </script>
+</body>
+</html>
